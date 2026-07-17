@@ -10,9 +10,6 @@ client = genai.Client(
     api_key=os.getenv("GOOGLE_API_KEY")
 )
 
-db = load_vector_store()
-
-
 def retrieve(question, k=3):
     db = load_vector_store()
     return db.similarity_search(question, k=k)
@@ -47,16 +44,22 @@ Question:
 """
 
     response = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
+    model="gemini-flash-lite-latest",
     contents=prompt,
 )
 
     return response.text
 
-
 def answer_question(question):
     docs = retrieve(question)
+
+    print(f"Retrieved {len(docs)} documents")
+
+    for doc in docs:
+        print(doc.page_content[:300])
+        print("----------------")
 
     context = build_context(docs)
 
     return ask_gemini(question, context)
+
